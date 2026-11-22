@@ -26,11 +26,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795379396,
-        "narHash": "sha256-PHsHJ1t8eYYBtBZsSFG3ad9DV/2CbRuGAmxux8lRnjg=",
+        "lastModified": 1795379932,
+        "narHash": "sha256-pyace6M/VWj7xK9cvMtMHDKqpsWuy9xgqQZ02km9R3Q=",
         "owner": "meelgroup",
         "repo": "arjun",
-        "rev": "7e570d8db30500e09fdbaf9c72874a517b693e84",
+        "rev": "689b76d3ee2a23ccb1e54da010e7b5f6238c47da",
         "type": "github"
       },
       "original": {
