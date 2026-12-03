@@ -4,7 +4,7 @@ build-backend = "scikit_build_core.build"
 
 [project]
 name = "pyapproxmc"
-version = "4.4.1"
+version = "4.4.2"
 description = "Bindings to ApproxMC, an approximate model counter"
 keywords = ["sat", "model-counting"]
 license = { file = "LICENSE" }
@@ -21,6 +21,7 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "License :: OSI Approved :: MIT License",
     "Topic :: Utilities"
     ]
@@ -44,9 +45,10 @@ cmake.args = [
 ]
 wheel.packages = []          # pure-Python packages to include (none; extension only)
 install.components = ["python"]  # only install the pyapproxmc.so, not the full library
+sdist.exclude = [".claude", ".mcp.json"]  # local settings, not always in .gitignore
 
 [tool.cibuildwheel]
-build = "cp39-* cp310-* cp311-* cp312-* cp313-*"
+build = "cp39-* cp310-* cp311-* cp312-* cp313-* cp314-*"
 skip = "pp* *-musllinux* *i686"
 build-frontend = "build"
 test-requires = "pytest"
