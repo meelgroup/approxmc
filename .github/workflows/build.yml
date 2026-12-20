@@ -95,8 +95,9 @@ jobs:
       if: contains(matrix.os, 'ubuntu')
       run: sudo apt-get update && sudo apt-get install -yq help2man libgmp-dev libmpfr-dev
 
+    # Homebrew has no Intel macOS bottles any more: installing ccache builds LLVM and Rust for hours
     - name: Setup ccache
-      if: "!contains(matrix.os, 'windows')"
+      if: "!contains(matrix.os, 'windows') && matrix.os != 'macos-15-intel'"
       uses: hendrikmuhs/ccache-action@v1
       with:
         key: ${{ matrix.os }}-${{ matrix.build_type }}-${{ matrix.shared_libs }}
@@ -117,8 +118,7 @@ jobs:
         -DBUILD_SHARED_LIBS=${{ matrix.shared_libs }} \
         -DENABLE_TESTING=ON \
         -DBUILD_PYTHON_EXTENSION=${{ matrix.shared_libs }} \
-        -DCMAKE_C_COMPILER_LAUNCHER=ccache \
-        -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+        ${{ matrix.os != 'macos-15-intel' && '-DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache' || '' }} \
         -S ..
         cmake --build . --config ${{matrix.build_type}} -v
 
