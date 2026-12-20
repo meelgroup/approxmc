@@ -104,6 +104,8 @@ jobs:
         cmake \
         -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} \
         -DBUILD_SHARED_LIBS=${{ matrix.shared_libs }} \
+        -DENABLE_TESTING=ON \
+        -DBUILD_PYTHON_EXTENSION=${{ matrix.shared_libs }} \
         -DCMAKE_C_COMPILER_LAUNCHER=ccache \
         -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
         -S ..
@@ -118,13 +120,19 @@ jobs:
         cmake \
         -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} \
         -DBUILD_SHARED_LIBS=${{ matrix.shared_libs }} \
+        -DENABLE_TESTING=ON \
         -G Ninja \
         -S ..
         cmake --build . --config ${{matrix.build_type}} -v
 
-    - name: Test
+    - name: Test (non-Windows)
       if: "!contains(matrix.os, 'windows')"
-      run: ctest -C ${{matrix.build_type}} --verbose
+      run: ctest --test-dir project/build --output-on-failure --no-tests=error
+
+    - name: Test (Windows)
+      if: contains(matrix.os, 'windows')
+      shell: msys2 {0}
+      run: ctest --test-dir project/build --output-on-failure --no-tests=error
 
     - name: run it to check it executes (non-Windows)
       if: "!contains(matrix.os, 'windows')"

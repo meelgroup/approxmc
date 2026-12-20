@@ -62,6 +62,7 @@
           arjun,
           sbva,
           treedecomp,
+          gtest,
         }:
         stdenv.mkDerivation {
           name = "approxmc";
@@ -71,6 +72,9 @@
               ./CMakeLists.txt
               ./cmake
               ./src
+              ./tests/CMakeLists.txt
+              ./tests/simpletest.cpp
+              ./tests/test_helper.h
               ./approxmcConfig.cmake.in
               ./pyproject.toml
             ];
@@ -83,7 +87,10 @@
           cmakeFlags = [
             "-Dcryptominisat5_DIR=${cryptominisat}/lib/cmake/cryptominisat5"
             "-Darjun_DIR=${arjun}/lib/cmake/arjun"
+            "-DENABLE_TESTING=ON"
           ];
+          doCheck = true;
+          checkInputs = [ gtest ];
           buildInputs = [
             gmp
             mpfr

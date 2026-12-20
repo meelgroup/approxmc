@@ -23,8 +23,7 @@ if (NOT WIN32)
 endif()
 
 set(GTEST_PREFIX ${PROJECT_SOURCE_DIR}/tests/gtest)
-message(STATUS "NOTE: if adding the 'gtest' subdirectory fails, you need to issue 'git submodule init' and 'git submodule update'")
-set(GTEST_BOTH_LIBRARIES gtest gtest_main)
+set(GTEST_BOTH_LIBRARIES GTest::gtest GTest::gtest_main)
 
 include_directories(${gtest_SOURCE_DIR}/include ${gtest_SOURCE_DIR})
 add_definitions( -DCMS_TESTING_ENABLED )
@@ -48,10 +47,11 @@ foreach(F ${MY_TESTS})
         ${F}.cpp
     )
     target_link_libraries(${F}
-        PkgConfig::GMP
         ${GTEST_BOTH_LIBRARIES}
         approxmc
-        ${CRYPTOMINISAT5_LIBRARIES}
+        arjun
+        PkgConfig::GMP
+        PkgConfig::MPFR
     )
     add_test (
         NAME ${F}

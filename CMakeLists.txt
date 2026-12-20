@@ -248,16 +248,13 @@ if(NOT WIN32)
     add_cxx_flag_if_supported("-Wpointer-arith")
     add_cxx_flag_if_supported("-Wheader-guard")
     add_cxx_flag_if_supported("-msse4.2")
-    if(NOT ENABLE_TESTING AND ${CMAKE_SYSTEM_NAME} MATCHES "Linux")
-        add_cxx_flag_if_supported("-fvisibility=hidden")
-    endif()
     add_cxx_flag_if_supported("-Wformat-nonliteral")
     add_cxx_flag_if_supported("-Winit-self")
     add_cxx_flag_if_supported("-Wparentheses")
     add_cxx_flag_if_supported("-Wunreachable-code")
 endif()
 
-if((NOT WIN32) AND (NOT ENABLE_TESTING))
+if(NOT WIN32)
     add_cxx_flag_if_supported("-fvisibility=hidden")
 endif()
 
@@ -432,6 +429,9 @@ if(POLICY CMP0169)
 endif()
 
 
+# Shadow the cache variable, or our dependencies would build their own tests too
+set(ENABLE_TESTING OFF)
+
 # ---- cadical / cadiback (transitive deps of arjun/cryptominisat) ----
 # These are not used directly by approxmc, but arjun's exported target lists
 # them in its INTERFACE_LINK_LIBRARIES.  Import them here so CMake resolves
@@ -531,6 +531,8 @@ if(USE_EVALMAXSAT)
     find_package(EvalMaxSAT REQUIRED)
 endif()
 
+unset(ENABLE_TESTING)
+
 option(NOZLIB "Don't use zlib" OFF)
 if(NOT NOZLIB AND NOT (NOT BUILD_SHARED_LIBS AND WIN32))
     find_package(ZLIB)
@@ -548,7 +550,16 @@ endif()
 set(APPROXMC_EXPORT_NAME "approxmcTargets")
 
 if(ENABLE_TESTING)
-    add_subdirectory(tests/gtest)
+    if(EXISTS ${PROJECT_SOURCE_DIR}/tests/gtest/CMakeLists.txt)
+        set(BUILD_GMOCK OFF)
+        set(INSTALL_GTEST OFF)
+        add_subdirectory(tests/gtest)
+        # Keep it out of lib/, which CI publishes
+        set_target_properties(gtest gtest_main PROPERTIES
+            ARCHIVE_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/tests/gtest)
+    else()
+        find_package(GTest REQUIRED)
+    endif()
 endif()
 add_subdirectory(src apx-src)
 
@@ -609,6 +620,16 @@ if(ENABLE_TESTING)
     set(UNIT_TEST_EXE_SUFFIX "Tests" CACHE STRING "Suffix for Unit test executable")
     add_subdirectory(tests)
 
+    if(BUILD_PYTHON_EXTENSION)
+        add_test(NAME python_vs_cli
+            COMMAND ${Python_EXECUTABLE} ${PROJECT_SOURCE_DIR}/python/tests/fuzz_vs_cli.py
+                --approxmc $<TARGET_FILE:approxmc-bin>
+                --module $<TARGET_FILE_DIR:pyapproxmc>
+                --out ${PROJECT_BINARY_DIR}/fuzz-python
+                --seed 1 -n 1000
+        )
+        set_tests_properties(python_vs_cli PROPERTIES RUN_SERIAL ON)
+    endif()
 else()
     message(WARNING "Testing is disabled")
 endif()
