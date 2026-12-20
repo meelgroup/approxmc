@@ -437,6 +437,34 @@ endif()
 # Shadow the cache variable, or our dependencies would build their own tests too
 set(ENABLE_TESTING OFF)
 
+# Fixed versions, so building a release from source gets the code it was tested with: bump them
+# when releasing. FetchContent keeps the first declaration of a name, so these also override the
+# master branches that CryptoMiniSat and Arjun fetch their own dependencies from.
+macro(declare_pinned_deps)
+    FetchContent_Declare(cryptominisat5
+        GIT_REPOSITORY https://github.com/msoos/cryptominisat
+        GIT_TAG        release/v5.18.1
+        GIT_SHALLOW    TRUE)
+    FetchContent_Declare(arjun
+        GIT_REPOSITORY https://github.com/meelgroup/arjun.git
+        GIT_TAG        release/v2.11.0
+        GIT_SHALLOW    TRUE)
+    FetchContent_Declare(cadical
+        GIT_REPOSITORY https://github.com/meelgroup/cadical
+        GIT_TAG        rel-3.0.1-meel.1
+        GIT_SHALLOW    TRUE)
+    FetchContent_Declare(cadiback
+        GIT_REPOSITORY https://github.com/meelgroup/cadiback
+        GIT_TAG        rel-0.3.0
+        GIT_SHALLOW    TRUE)
+    FetchContent_Declare(sbva
+        GIT_REPOSITORY https://github.com/meelgroup/SBVA.git
+        GIT_TAG        306d037a4f4d787312f99d2a139b66be741344d5)
+    FetchContent_Declare(EvalMaxSAT
+        GIT_REPOSITORY https://github.com/meelgroup/EvalMaxSAT.git
+        GIT_TAG        9587d6e215054bfc74d0c496c01a12afd7a92a6e)
+endmacro()
+
 # ---- cadical / cadiback (transitive deps of arjun/cryptominisat) ----
 # These are not used directly by approxmc, but arjun's exported target lists
 # them in its INTERFACE_LINK_LIBRARIES.  Import them here so CMake resolves
@@ -463,10 +491,7 @@ if(NOT TARGET cryptominisat5)
                          "${CMAKE_CURRENT_BINARY_DIR}/cryptominisat-build")
         message(STATUS "CryptoMiniSat5: using sibling repo")
     else()
-        FetchContent_Declare(cryptominisat5
-            GIT_REPOSITORY https://github.com/msoos/cryptominisat
-            GIT_TAG        master
-            GIT_SHALLOW    TRUE)
+        declare_pinned_deps()
         FetchContent_MakeAvailable(cryptominisat5)
         message(STATUS "CryptoMiniSat5: fetched from GitHub")
     endif()
@@ -483,10 +508,7 @@ if(NOT TARGET arjun)
                          "${CMAKE_CURRENT_BINARY_DIR}/arjun-build")
         message(STATUS "Arjun: using sibling repo")
     else()
-        FetchContent_Declare(arjun
-            GIT_REPOSITORY https://github.com/meelgroup/arjun.git
-            GIT_TAG        master
-            GIT_SHALLOW    TRUE)
+        declare_pinned_deps()
         FetchContent_MakeAvailable(arjun)
         message(STATUS "Arjun: fetched from GitHub")
     endif()
@@ -501,13 +523,12 @@ if(USE_EVALMAXSAT)
         set(_evalmaxsat_build "${_evalmaxsat_src}/build")
         FetchContent_Declare(evalmaxsat_src
             GIT_REPOSITORY https://github.com/meelgroup/EvalMaxSAT.git
-            GIT_TAG        master
+            GIT_TAG        9587d6e215054bfc74d0c496c01a12afd7a92a6e
             SOURCE_DIR     "${_evalmaxsat_src}"
-            GIT_SHALLOW    TRUE
         )
         FetchContent_GetProperties(evalmaxsat_src)
         if(NOT evalmaxsat_src_POPULATED)
-            message(STATUS "EvalMaxSAT: fetching from meelgroup/EvalMaxSAT master")
+            message(STATUS "EvalMaxSAT: fetching from meelgroup/EvalMaxSAT")
             FetchContent_Populate(evalmaxsat_src)
         endif()
         if(NOT EXISTS "${_evalmaxsat_build}/EvalMaxSATConfig.cmake")
