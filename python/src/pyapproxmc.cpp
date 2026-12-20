@@ -406,6 +406,11 @@ static PyObject* count(Counter *self, PyObject *args, PyObject *kwds)
         else sol_count.cellSolCount = 0;
     }
 
+    // Arjun moves free sampling vars into the multiplier; unweighted, so it is a power of 2
+    const auto& mult = dynamic_cast<const ArjunNS::FMpq&>(*self->cnf->get_multiplier_weight()).val;
+    if (sol_count.cellSolCount != 0)
+        sol_count.hashCount += mpz_scan1(mult.get_num_mpz_t(), 0);
+
     // Fill return value
     PyObject *result = PyTuple_New((Py_ssize_t) 2);
     if (result == NULL) {
