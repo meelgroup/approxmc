@@ -40,6 +40,17 @@ jobs:
           mingw-w64-x86_64-pkgconf
           make
 
+    # libmpfr.a in mpfr 4.2.2-4 needs the GMP DLL, so it cannot be linked statically.
+    # Unpin once MSYS2 fixes it.
+    - name: Pin gmp and mpfr (Windows)
+      if: contains(matrix.os, 'windows')
+      shell: msys2 {0}
+      run: |
+        repo=https://repo.msys2.org/mingw/mingw64
+        pacman -U --noconfirm \
+        $repo/mingw-w64-x86_64-gmp-6.3.0-2-any.pkg.tar.zst \
+        $repo/mingw-w64-x86_64-mpfr-4.2.2-3-any.pkg.tar.zst
+
     - uses: actions/setup-python@v5
       if: "!contains(matrix.os, 'windows')"
       with:
@@ -84,8 +95,9 @@ jobs:
       if: contains(matrix.os, 'ubuntu')
       run: sudo apt-get update && sudo apt-get install -yq help2man libgmp-dev libmpfr-dev
 
+    # Homebrew has no Intel macOS bottles any more: installing ccache builds LLVM and Rust for hours
     - name: Setup ccache
-      if: "!contains(matrix.os, 'windows')"
+      if: "!contains(matrix.os, 'windows') && matrix.os != 'macos-15-intel'"
       uses: hendrikmuhs/ccache-action@v1
       with:
         key: ${{ matrix.os }}-${{ matrix.build_type }}-${{ matrix.shared_libs }}
@@ -104,8 +116,9 @@ jobs:
         cmake \
         -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} \
         -DBUILD_SHARED_LIBS=${{ matrix.shared_libs }} \
-        -DCMAKE_C_COMPILER_LAUNCHER=ccache \
-        -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+        -DENABLE_TESTING=ON \
+        -DBUILD_PYTHON_EXTENSION=${{ matrix.shared_libs }} \
+        ${{ matrix.os != 'macos-15-intel' && '-DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache' || '' }} \
         -S ..
         cmake --build . --config ${{matrix.build_type}} -v
 
@@ -118,13 +131,19 @@ jobs:
         cmake \
         -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} \
         -DBUILD_SHARED_LIBS=${{ matrix.shared_libs }} \
+        -DENABLE_TESTING=ON \
         -G Ninja \
         -S ..
         cmake --build . --config ${{matrix.build_type}} -v
 
-    - name: Test
+    - name: Test (non-Windows)
       if: "!contains(matrix.os, 'windows')"
-      run: ctest -C ${{matrix.build_type}} --verbose
+      run: ctest --test-dir project/build --output-on-failure --no-tests=error
+
+    - name: Test (Windows)
+      if: contains(matrix.os, 'windows')
+      shell: msys2 {0}
+      run: ctest --test-dir project/build --output-on-failure --no-tests=error
 
     - name: run it to check it executes (non-Windows)
       if: "!contains(matrix.os, 'windows')"

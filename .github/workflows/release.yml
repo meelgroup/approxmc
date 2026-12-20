@@ -34,6 +34,17 @@ jobs:
           make
           zip
 
+    # libmpfr.a in mpfr 4.2.2-4 needs the GMP DLL, so it cannot be linked statically.
+    # Unpin once MSYS2 fixes it.
+    - name: Pin gmp and mpfr (Windows)
+      if: contains(matrix.os, 'windows')
+      shell: msys2 {0}
+      run: |
+        repo=https://repo.msys2.org/mingw/mingw64
+        pacman -U --noconfirm \
+        $repo/mingw-w64-x86_64-gmp-6.3.0-2-any.pkg.tar.zst \
+        $repo/mingw-w64-x86_64-mpfr-4.2.2-3-any.pkg.tar.zst
+
     - name: Install dependencies for Linux
       if: contains(matrix.os, 'ubuntu')
       run: sudo apt-get update && sudo apt-get install -yq help2man libgmp-dev libmpfr-dev
@@ -69,7 +80,7 @@ jobs:
         cd project
         mkdir -p build && cd build
         cmake \
-        -DENABLE_TESTING=OFF \
+        -DENABLE_TESTING=ON \
         -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} \
         -DBUILD_SHARED_LIBS=OFF \
         -S ..
@@ -82,12 +93,21 @@ jobs:
         cd project
         mkdir -p build && cd build
         cmake \
-        -DENABLE_TESTING=OFF \
+        -DENABLE_TESTING=ON \
         -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} \
         -DBUILD_SHARED_LIBS=OFF \
         -G Ninja \
         -S ..
         cmake --build . --config ${{ matrix.build_type }} -v
+
+    - name: Test (non-Windows)
+      if: "!contains(matrix.os, 'windows')"
+      run: ctest --test-dir project/build --output-on-failure --no-tests=error
+
+    - name: Test (Windows)
+      if: contains(matrix.os, 'windows')
+      shell: msys2 {0}
+      run: ctest --test-dir project/build --output-on-failure --no-tests=error
 
     - name: run it to check it executes (non-Windows)
       if: "!contains(matrix.os, 'windows')"

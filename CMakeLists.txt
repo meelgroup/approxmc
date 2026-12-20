@@ -248,16 +248,13 @@ if(NOT WIN32)
     add_cxx_flag_if_supported("-Wpointer-arith")
     add_cxx_flag_if_supported("-Wheader-guard")
     add_cxx_flag_if_supported("-msse4.2")
-    if(NOT ENABLE_TESTING AND ${CMAKE_SYSTEM_NAME} MATCHES "Linux")
-        add_cxx_flag_if_supported("-fvisibility=hidden")
-    endif()
     add_cxx_flag_if_supported("-Wformat-nonliteral")
     add_cxx_flag_if_supported("-Winit-self")
     add_cxx_flag_if_supported("-Wparentheses")
     add_cxx_flag_if_supported("-Wunreachable-code")
 endif()
 
-if((NOT WIN32) AND (NOT ENABLE_TESTING))
+if(NOT WIN32)
     add_cxx_flag_if_supported("-fvisibility=hidden")
 endif()
 
@@ -424,6 +421,11 @@ if(STATIC_BINARY)
     endif()
 endif()
 
+# MSYS2's gmp.h declares the DLL symbols unless told that we link libgmp.a
+if(WIN32 AND NOT BUILD_SHARED_LIBS)
+    add_compile_definitions(GMP_STATICLIB)
+endif()
+
 include(FetchContent)
 # FetchContent_Populate with declared details is deprecated in CMake 3.30+ (CMP0169).
 # We call it intentionally to clone-only without add_subdirectory, so silence the warning.
@@ -431,6 +433,37 @@ if(POLICY CMP0169)
     cmake_policy(SET CMP0169 OLD)
 endif()
 
+
+# Shadow the cache variable, or our dependencies would build their own tests too
+set(ENABLE_TESTING OFF)
+
+# Fixed versions, so building a release from source gets the code it was tested with: bump them
+# when releasing. FetchContent keeps the first declaration of a name, so these also override the
+# master branches that CryptoMiniSat and Arjun fetch their own dependencies from.
+macro(declare_pinned_deps)
+    FetchContent_Declare(cryptominisat5
+        GIT_REPOSITORY https://github.com/msoos/cryptominisat
+        GIT_TAG        release/v5.18.1
+        GIT_SHALLOW    TRUE)
+    FetchContent_Declare(arjun
+        GIT_REPOSITORY https://github.com/meelgroup/arjun.git
+        GIT_TAG        release/v2.11.0
+        GIT_SHALLOW    TRUE)
+    FetchContent_Declare(cadical
+        GIT_REPOSITORY https://github.com/meelgroup/cadical
+        GIT_TAG        rel-3.0.1-meel.1
+        GIT_SHALLOW    TRUE)
+    FetchContent_Declare(cadiback
+        GIT_REPOSITORY https://github.com/meelgroup/cadiback
+        GIT_TAG        rel-0.3.0
+        GIT_SHALLOW    TRUE)
+    FetchContent_Declare(sbva
+        GIT_REPOSITORY https://github.com/meelgroup/SBVA.git
+        GIT_TAG        306d037a4f4d787312f99d2a139b66be741344d5)
+    FetchContent_Declare(EvalMaxSAT
+        GIT_REPOSITORY https://github.com/meelgroup/EvalMaxSAT.git
+        GIT_TAG        9587d6e215054bfc74d0c496c01a12afd7a92a6e)
+endmacro()
 
 # ---- cadical / cadiback (transitive deps of arjun/cryptominisat) ----
 # These are not used directly by approxmc, but arjun's exported target lists
@@ -458,10 +491,7 @@ if(NOT TARGET cryptominisat5)
                          "${CMAKE_CURRENT_BINARY_DIR}/cryptominisat-build")
         message(STATUS "CryptoMiniSat5: using sibling repo")
     else()
-        FetchContent_Declare(cryptominisat5
-            GIT_REPOSITORY https://github.com/msoos/cryptominisat
-            GIT_TAG        master
-            GIT_SHALLOW    TRUE)
+        declare_pinned_deps()
         FetchContent_MakeAvailable(cryptominisat5)
         message(STATUS "CryptoMiniSat5: fetched from GitHub")
     endif()
@@ -478,10 +508,7 @@ if(NOT TARGET arjun)
                          "${CMAKE_CURRENT_BINARY_DIR}/arjun-build")
         message(STATUS "Arjun: using sibling repo")
     else()
-        FetchContent_Declare(arjun
-            GIT_REPOSITORY https://github.com/meelgroup/arjun.git
-            GIT_TAG        master
-            GIT_SHALLOW    TRUE)
+        declare_pinned_deps()
         FetchContent_MakeAvailable(arjun)
         message(STATUS "Arjun: fetched from GitHub")
     endif()
@@ -496,13 +523,12 @@ if(USE_EVALMAXSAT)
         set(_evalmaxsat_build "${_evalmaxsat_src}/build")
         FetchContent_Declare(evalmaxsat_src
             GIT_REPOSITORY https://github.com/meelgroup/EvalMaxSAT.git
-            GIT_TAG        master
+            GIT_TAG        9587d6e215054bfc74d0c496c01a12afd7a92a6e
             SOURCE_DIR     "${_evalmaxsat_src}"
-            GIT_SHALLOW    TRUE
         )
         FetchContent_GetProperties(evalmaxsat_src)
         if(NOT evalmaxsat_src_POPULATED)
-            message(STATUS "EvalMaxSAT: fetching from meelgroup/EvalMaxSAT master")
+            message(STATUS "EvalMaxSAT: fetching from meelgroup/EvalMaxSAT")
             FetchContent_Populate(evalmaxsat_src)
         endif()
         if(NOT EXISTS "${_evalmaxsat_build}/EvalMaxSATConfig.cmake")
@@ -531,6 +557,8 @@ if(USE_EVALMAXSAT)
     find_package(EvalMaxSAT REQUIRED)
 endif()
 
+unset(ENABLE_TESTING)
+
 option(NOZLIB "Don't use zlib" OFF)
 if(NOT NOZLIB AND NOT (NOT BUILD_SHARED_LIBS AND WIN32))
     find_package(ZLIB)
@@ -548,7 +576,16 @@ endif()
 set(APPROXMC_EXPORT_NAME "approxmcTargets")
 
 if(ENABLE_TESTING)
-    add_subdirectory(tests/gtest)
+    if(EXISTS ${PROJECT_SOURCE_DIR}/tests/gtest/CMakeLists.txt)
+        set(BUILD_GMOCK OFF)
+        set(INSTALL_GTEST OFF)
+        add_subdirectory(tests/gtest)
+        # Keep it out of lib/, which CI publishes
+        set_target_properties(gtest gtest_main PROPERTIES
+            ARCHIVE_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/tests/gtest)
+    else()
+        find_package(GTest REQUIRED)
+    endif()
 endif()
 add_subdirectory(src apx-src)
 
@@ -609,6 +646,16 @@ if(ENABLE_TESTING)
     set(UNIT_TEST_EXE_SUFFIX "Tests" CACHE STRING "Suffix for Unit test executable")
     add_subdirectory(tests)
 
+    if(BUILD_PYTHON_EXTENSION)
+        add_test(NAME python_vs_cli
+            COMMAND ${Python_EXECUTABLE} ${PROJECT_SOURCE_DIR}/python/tests/fuzz_vs_cli.py
+                --approxmc $<TARGET_FILE:approxmc-bin>
+                --module $<TARGET_FILE_DIR:pyapproxmc>
+                --out ${PROJECT_BINARY_DIR}/fuzz-python
+                --seed 1 -n 1000
+        )
+        set_tests_properties(python_vs_cli PROPERTIES RUN_SERIAL ON)
+    endif()
 else()
     message(WARNING "Testing is disabled")
 endif()

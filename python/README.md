@@ -27,11 +27,11 @@ pip install .
 
 The build system uses scikit-build-core and CMake. All C++ dependencies
 (CryptoMiniSat, Arjun, and their sub-dependencies) are fetched and built
-automatically by CMake during the `pip install` step. The only system library
-required is [GMP](https://gmplib.org/):
+automatically by CMake during the `pip install` step. The only system libraries
+required are [GMP](https://gmplib.org/) and [MPFR](https://www.mpfr.org/):
 
-- **Linux**: `sudo apt-get install libgmp-dev`  (or `dnf install gmp-devel`)
-- **macOS**: `brew install gmp`
+- **Linux**: `sudo apt-get install libgmp-dev libmpfr-dev`  (or `dnf install gmp-devel mpfr-devel`)
+- **macOS**: `brew install gmp mpfr`
 
 ## Usage
 

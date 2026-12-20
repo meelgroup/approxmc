@@ -262,6 +262,119 @@ def test_add_clauses_list_wrong_type():
         c.add_clauses([["a", "b"]])
 
 
+# ---------------------------------------------------------------------------
+# Free sampling variables (GitHub issue #87): Arjun drops them from the
+# sampling set, so their factor of 2 must be added back to the hash count
+# ---------------------------------------------------------------------------
+
+README_CLAUSES = [[1, 2, 3], [3, 20]]
+
+
+def total(clauses, projection=None, **kwargs):
+    c = Counter(**kwargs)
+    c.add_clauses(clauses)
+    cells, hashes = c.count() if projection is None else c.count(projection)
+    return cells * 2**hashes
+
+
+def test_readme_unprojected():
+    c = Counter()
+    c.add_clause([1, 2, 3])
+    c.add_clause([3, 20])
+    assert c.count() == (11, 16)
+
+
+def test_readme_projected():
+    c = Counter()
+    c.add_clause([1, 2, 3])
+    c.add_clause([3, 20])
+    assert c.count(range(1, 10)) == (7, 6)
+
+
+def test_readme_array():
+    c = Counter()
+    c.add_clauses(array('i', [1, 2, 3, 0, 3, 20, 0]))
+    assert c.count() == (11, 16)
+
+
+@pytest.mark.parametrize("seed", [0, 7, 2157])
+def test_free_vars_any_seed(seed):
+    assert total(README_CLAUSES, range(1, 10), seed=seed) == 7 * 2**6
+
+
+def test_free_vars_tight_epsilon_delta():
+    assert total(README_CLAUSES, range(1, 10), epsilon=0.3, delta=0.05) == 7 * 2**6
+
+
+def test_projection_order_irrelevant():
+    assert total(README_CLAUSES, [9, 3, 7, 1, 5, 2, 8, 4, 6]) == 7 * 2**6
+
+
+def test_projection_on_all_vars_same_as_none():
+    assert total(README_CLAUSES, range(1, 21)) == total(README_CLAUSES)
+
+
+def test_projection_only_free_vars():
+    assert total([[1, 20]], range(2, 10)) == 2**8
+
+
+def test_projection_single_free_var():
+    assert total([[1, 20]], [5]) == 2
+
+
+def test_projection_without_free_vars():
+    assert total(README_CLAUSES, [1, 2, 3]) == 7
+
+
+def test_projection_var_free_after_projecting():
+    # 3 is in a clause, but 20 can always satisfy it
+    assert total([[3, 20]], [3]) == 2
+
+
+def test_projection_unknown_var():
+    c = Counter()
+    c.add_clause([1, 2])
+    with pytest.raises(ValueError, match="Sampling vars"):
+        c.count([1, 3])
+
+
+def test_unit_clause_with_free_vars():
+    assert total([[-5]]) == 2**4
+
+
+def test_equivalence_with_free_vars():
+    assert total([[1, -2], [-1, 2], [10, 9]]) == 2 * 2**6 * 3
+
+
+def test_xor_with_free_vars():
+    xor = [[1, 2, 3], [1, -2, -3], [-1, 2, -3], [-1, -2, 3]]
+    assert total(xor + [[10, 9]], range(1, 9)) == 4 * 2**5
+
+
+def test_unsat_with_free_vars():
+    assert total([[1], [-1], [2, 20]]) == 0
+    assert total([[1], [-1], [2, 20]], range(1, 10)) == 0
+
+
+def test_count_larger_than_64_bits():
+    assert total([[1, 200]]) == 3 * 2**198
+
+
+def test_approximate_count_with_free_vars():
+    # Too many solutions for one cell, so both hashes and free vars contribute
+    exact = (2**15 - 1) * 2**24
+    assert exact / 1.8 <= total([list(range(1, 16)), [40, 41]], range(1, 40)) <= exact * 1.8
+
+
+def test_reinit_resets_free_vars():
+    c = Counter()
+    c.add_clauses(README_CLAUSES)
+    c.count()
+    Counter.__init__(c)
+    c.add_clause([1, 2])
+    assert c.count() == (3, 0)
+
+
 if __name__ == '__main__':
     ret = pytest.main([__file__, '-v'] + sys.argv[1:])
     raise SystemExit(ret)
