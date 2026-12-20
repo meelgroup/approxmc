@@ -40,6 +40,17 @@ jobs:
           mingw-w64-x86_64-pkgconf
           make
 
+    # libmpfr.a in mpfr 4.2.2-4 needs the GMP DLL, so it cannot be linked statically.
+    # Unpin once MSYS2 fixes it.
+    - name: Pin gmp and mpfr (Windows)
+      if: contains(matrix.os, 'windows')
+      shell: msys2 {0}
+      run: |
+        repo=https://repo.msys2.org/mingw/mingw64
+        pacman -U --noconfirm \
+        $repo/mingw-w64-x86_64-gmp-6.3.0-2-any.pkg.tar.zst \
+        $repo/mingw-w64-x86_64-mpfr-4.2.2-3-any.pkg.tar.zst
+
     - uses: actions/setup-python@v5
       if: "!contains(matrix.os, 'windows')"
       with:
