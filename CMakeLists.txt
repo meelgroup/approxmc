@@ -443,11 +443,11 @@ set(ENABLE_TESTING OFF)
 macro(declare_pinned_deps)
     FetchContent_Declare(cryptominisat5
         GIT_REPOSITORY https://github.com/msoos/cryptominisat
-        GIT_TAG        release/v5.18.1
+        GIT_TAG        release/v5.19.0
         GIT_SHALLOW    TRUE)
     FetchContent_Declare(arjun
         GIT_REPOSITORY https://github.com/meelgroup/arjun.git
-        GIT_TAG        release/v2.11.0
+        GIT_TAG        release/v2.12.0
         GIT_SHALLOW    TRUE)
     FetchContent_Declare(cadical
         GIT_REPOSITORY https://github.com/meelgroup/cadical

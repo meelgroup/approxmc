@@ -23,11 +23,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796332370,
-        "narHash": "sha256-7dKV1mV576cWigY5EdD9tIUwwPddOhpnbt7B7dS/AgM=",
+        "lastModified": 1797862298,
+        "narHash": "sha256-6KvNo/VaeYOvVb907QzvajX+w2hJQVBtYMuuajs438Y=",
         "owner": "meelgroup",
         "repo": "arjun",
-        "rev": "c35c25c103df2a9acf0e36f49aa99fae44116716",
+        "rev": "9c7812a25f511409a1a0f98cea37e39bb713591d",
         "type": "github"
       },
       "original": {
@@ -52,11 +52,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796332341,
-        "narHash": "sha256-8uD6Jkmq0yaouxdobLbJtD5cf4/xwuVqGoyYWegiFb8=",
+        "lastModified": 1797811589,
+        "narHash": "sha256-NrWhsv/GgFswfemRB+8s4co9btkBP5ggYpv4V2mbyHY=",
         "owner": "msoos",
         "repo": "cryptominisat",
-        "rev": "0803333c5a9925fd28e1e7ababb3483ab81ff4bb",
+        "rev": "51649e2503a6f6139b8715aeb133e648b8195f16",
         "type": "github"
       },
       "original": {
