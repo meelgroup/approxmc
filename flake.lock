@@ -23,11 +23,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797862298,
-        "narHash": "sha256-6KvNo/VaeYOvVb907QzvajX+w2hJQVBtYMuuajs438Y=",
+        "lastModified": 1798220697,
+        "narHash": "sha256-mi6OmTb1Xo+6nNgdbH5T4ZIlTJ/hYRwQFO7IzGuql/4=",
         "owner": "meelgroup",
         "repo": "arjun",
-        "rev": "9c7812a25f511409a1a0f98cea37e39bb713591d",
+        "rev": "64ce048c79e5e068e472f5068d02cc2821c5dfcf",
         "type": "github"
       },
       "original": {
@@ -52,11 +52,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797811589,
-        "narHash": "sha256-NrWhsv/GgFswfemRB+8s4co9btkBP5ggYpv4V2mbyHY=",
+        "lastModified": 1798216774,
+        "narHash": "sha256-UzR9KetH26svSeVR847QfSAxgUpu48ZlAWfODflD7To=",
         "owner": "msoos",
         "repo": "cryptominisat",
-        "rev": "51649e2503a6f6139b8715aeb133e648b8195f16",
+        "rev": "2556bd833a2e3f33a4663348d7f3b83c1201974b",
         "type": "github"
       },
       "original": {
@@ -74,11 +74,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796331972,
-        "narHash": "sha256-oSVWuOmpuC0BmVI8vnktDJSBHv3Q/x/Yc6reijuzUOs=",
+        "lastModified": 1798209764,
+        "narHash": "sha256-TL8CJxvCv99tWDVCSOhxsD+jvXq6C4UoN6/8VHjbIfk=",
         "owner": "meelgroup",
         "repo": "cadiback",
-        "rev": "a214a0e5ef5de1274489cefae5598662160768e4",
+        "rev": "04333fb56ddaf5b1f257134678665ae33bdaf4cf",
         "type": "github"
       },
       "original": {
@@ -96,11 +96,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795561314,
-        "narHash": "sha256-SRnmd/zSVy/wRB6ddCZtpbeyjyCXHjnpWBbQhzhskac=",
+        "lastModified": 1797888573,
+        "narHash": "sha256-qD5GqtMr0CSx4McbW1u/sTtCLOeQ6FyVZgGZvbKL5gU=",
         "owner": "meelgroup",
         "repo": "cadical",
-        "rev": "c3fa517de47e7089cd80b491397cd333b1938302",
+        "rev": "d1e3f416dbe0680bdfc2eaa5327071e74d83e4d8",
         "type": "github"
       },
       "original": {
@@ -143,11 +143,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795378257,
-        "narHash": "sha256-ynmh8HnYgVmuCX+uOESTx5NFXCrTW+7lFJW98AjpQ6g=",
+        "lastModified": 1797892164,
+        "narHash": "sha256-xHJahhug75XTjxeSBowOIIkmDEY1KksVlM6hI6FFVh8=",
         "owner": "meelgroup",
         "repo": "sbva",
-        "rev": "306d037a4f4d787312f99d2a139b66be741344d5",
+        "rev": "1328dcd832a0b4002b7cdf14d672aad35ebbe7df",
         "type": "github"
       },
       "original": {
@@ -164,11 +164,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1790023060,
-        "narHash": "sha256-dn9YaJARTMjwiiRdfTZqNJNJYc62Hl63TnDjcCJl8Fw=",
+        "lastModified": 1797888937,
+        "narHash": "sha256-wdFD2voWocEu4PA1JfpV7vDN/K5mHDjByvLVnO56PpA=",
         "owner": "meelgroup",
         "repo": "treedecomp",
-        "rev": "0495b40c220b0b97a0d7c8e8d86480b4060476a8",
+        "rev": "ef602a9627eb752a548cbb855ec74dc56c3b13b2",
         "type": "github"
       },
       "original": {
