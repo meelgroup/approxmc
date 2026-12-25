@@ -1,10 +1,10 @@
 [build-system]
-requires = ["scikit-build-core>=0.9", "cmake>=3.18,<4", "ninja"]
+requires = ["scikit-build-core>=0.9", "cmake>=3.20,<4", "ninja"]
 build-backend = "scikit_build_core.build"
 
 [project]
 name = "pyapproxmc"
-version = "4.4.4"
+version = "4.4.5"
 description = "Bindings to ApproxMC, an approximate model counter"
 keywords = ["sat", "model-counting"]
 license = { file = "LICENSE" }
