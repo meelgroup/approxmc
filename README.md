@@ -24,7 +24,7 @@ Notice that for some formula families, Ganak is faster than ApproxMC. It
 can be worthwhile to try both tools on your instances.
 
 ## Installation
-You can try out ApproxMC [from your browser](https://www.msoos.org/approxmc/).
+You can try out ApproxMC [from your browser](https://meelgroup.github.io/approxmc/).
 
 It is strongly recommended to not build, but to use the precompiled
 binaries as in our [release](https://github.com/meelgroup/approxmc/releases).
